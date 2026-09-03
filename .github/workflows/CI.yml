@@ -6,7 +6,7 @@ on:
 
 jobs:
   docs:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     steps:
     - run: sudo apt-get update
@@ -51,9 +51,11 @@ jobs:
         - { os: macos-26      , ocaml-version: 5.5.x }
         - { os: macos-15      , ocaml-version: 4.14.x           , publish: true  , fnsuffix: -macos-arm64 }
         - { os: macos-15-intel, ocaml-version: 4.14.x           , publish: true  , fnsuffix: -macos-x86-64 }
-        - { os: ubuntu-24.04  , ocaml-version: 5.5.x }
-        - { os: ubuntu-22.04  , ocaml-version: 4.14.x }
+        - { os: ubuntu-26.04  , ocaml-version: 5.5.x }
+        - { os: ubuntu-26.04  , ocaml-version: 4.14.x }
+        - { os: ubuntu-22.04-arm, ocaml-version: 5.5.x                                           , publish: true, fnsuffix: -ubuntu-22.04-arm64 }
         - { os: ubuntu-22.04  , ocaml-version: "ocaml-variants.4.14.5+options,ocaml-option-32bit", publish: true, fnsuffix: -ubuntu-22.04-i386 }
+        - { os: ubuntu-22.04-arm, ocaml-version: "ocaml-variants.4.14.5+options,ocaml-option-musl,ocaml-option-static", publish: true, fnsuffix: -ubuntu-22.04-arm64-static, static: -static }
         - { os: windows-2022  , ocaml-version: "ocaml.4.14.5"            , win-comp: mingw, publish: true        , fnsuffix: -windows-x86_64 }
         - { os: windows-2022  , ocaml-version: "ocaml.4.14.5,arch-x86_32", win-comp: mingw, publish: true        , fnsuffix: -windows-i386 }
         - { os: windows-2022  , ocaml-version: "ocaml.4.14.5"            , win-comp: msvc }
@@ -653,14 +655,15 @@ jobs:
         # This list is intended to balance good enough coverage and
         # limited resource usage.
         job:
-        - { os: ubuntu-24.04  , ocaml-version: 5.5.x   , ref: v2.54.0 }
+        - { os: ubuntu-26.04  , ocaml-version: 5.5.x   , ref: v2.54.0 }
+        - { os: ubuntu-26.04-arm, ocaml-version: 5.5.x   , ref: v2.54.0 }
         - { os: ubuntu-22.04  , ocaml-version: 4.14.x  , ref: v2.53.8 }
         - { os: ubuntu-22.04  , ocaml-version: ocaml-base-compiler.4.08.1, ref: v2.53.8 }
         - { os: ubuntu-22.04  , ocaml-version: 4.14.x  , ref: v2.52.1 , oldmake: true }
         - { os: windows-2022  , ocaml-version: 4.14.x  , ref: v2.54.0 }
         - { os: windows-2022  , ocaml-version: 4.14.x  , ref: v2.52.1 , oldmake: true }
         - { os: macos-15      , ocaml-version: 5.5.x   , ref: v2.54.0 }
-        - { os: macos-15      , ocaml-version: 4.14.x  , ref: v2.52.1 , oldmake: true }
+        - { os: macos-15-intel, ocaml-version: 4.14.x  , ref: v2.52.1 , oldmake: true }
 
     runs-on: ${{ matrix.job.os }}
 
@@ -921,9 +924,12 @@ jobs:
         - { ocaml-version: ocaml-base-compiler.4.08.1 }
 
     runs-on: ubuntu-22.04
+    container: ubuntu:20.04
 
     steps:
-    - run: sudo apt-get update
+    - run: |
+        apt-get update
+        apt-get install --assume-yes git make gcc patch wget bzip2 unzip musl-tools gpg
 
     - name: Checkout code
       uses: actions/checkout@v6
